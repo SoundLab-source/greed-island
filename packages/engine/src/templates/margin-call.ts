@@ -76,25 +76,25 @@ const HIGH_OUT = pose({ x: 48, lean: -38, head: 22, armF: [60, 90], armB: [-30, 
 const HIGH_KICK = [pose({ lean: -6, legF: [80, -100], armB: [0, 80] }), HIGH_OUT, { ...HIGH_OUT, fx: [swoosh("thighF", -20, 40, SPEED, 5, 52)] }, blend(HIGH_OUT, S, 0.4), blend(HIGH_OUT, S, 0.7), S];
 
 // Crouching jab.
-const CROUCH = pose({ lean: 24, head: -14, armF: [48, 92], armB: [34, 104], legF: [80, -122], legB: [16, -128] });
+export const CROUCH = pose({ lean: 24, head: -14, armF: [48, 92], armB: [34, 104], legF: [80, -122], legB: [16, -128] });
 const CJAB_OUT = { ...CROUCH, x: 16, lean: 34, armF: [72, 4] as const };
-const CROUCH_JAB = [blend(CROUCH, CJAB_OUT, 0.5), CJAB_OUT, { ...CJAB_OUT, fx: [speedLines("handF", 20, SPEED)] }, blend(CJAB_OUT, CROUCH, 0.5), CROUCH];
+export const CROUCH_JAB = [blend(CROUCH, CJAB_OUT, 0.5), CJAB_OUT, { ...CJAB_OUT, fx: [speedLines("handF", 20, SPEED)] }, blend(CJAB_OUT, CROUCH, 0.5), CROUCH];
 
 // Crouching straight: rising from the crouch, punching up and forward (against jumps).
 const CSTR_UP = pose({ x: 26, lean: 20, head: -24, armF: [128, 4], armB: [30, 100], legF: [56, -80], legB: [6, -80] });
-const CROUCH_STRAIGHT = [CROUCH, blend(CROUCH, CSTR_UP, 0.5), CSTR_UP, { ...CSTR_UP, fx: [speedLines("handF", 18, SPEED, 6)] }, blend(CSTR_UP, CROUCH, 0.5), CROUCH];
+export const CROUCH_STRAIGHT = [CROUCH, blend(CROUCH, CSTR_UP, 0.5), CSTR_UP, { ...CSTR_UP, fx: [speedLines("handF", 18, SPEED, 6)] }, blend(CSTR_UP, CROUCH, 0.5), CROUCH];
 
 // Low kick: a crouching shin kick along the floor.
 const LOWK_OUT = { ...CROUCH, x: 18, lean: 22, armF: [60, 90] as const, legF: [86, -6, 40] as const, legB: [10, -132] as const };
-const LOW_KICK = [CROUCH, blend(CROUCH, LOWK_OUT, 0.5), LOWK_OUT, { ...LOWK_OUT, fx: [speedLines("footF", 18, SPEED, 5)] }, blend(LOWK_OUT, CROUCH, 0.5), CROUCH];
+export const LOW_KICK = [CROUCH, blend(CROUCH, LOWK_OUT, 0.5), LOWK_OUT, { ...LOWK_OUT, fx: [speedLines("footF", 18, SPEED, 5)] }, blend(LOWK_OUT, CROUCH, 0.5), CROUCH];
 
 // Sweep: down on one hand, the leg swept round along the ground.
 const SWEEP_LOW = { ...CROUCH, lean: 50, head: -20, armF: [40, 30] as const, armB: [20, 20] as const, legF: [60, -130] as const, legB: [30, -140] as const };
 const SWEEP_OUT = { ...SWEEP_LOW, x: 46, lean: 62, armF: [70, 10] as const, legF: [92, 2, 30] as const };
-const SWEEP = [CROUCH, SWEEP_LOW, blend(SWEEP_LOW, SWEEP_OUT, 0.4), blend(SWEEP_LOW, SWEEP_OUT, 0.75), { ...SWEEP_OUT, fx: [swoosh("thighF", -120, -90, SPEED, 5, 52)] }, SWEEP_OUT, blend(SWEEP_OUT, CROUCH, 0.5)];
+export const SWEEP = [CROUCH, SWEEP_LOW, blend(SWEEP_LOW, SWEEP_OUT, 0.4), blend(SWEEP_LOW, SWEEP_OUT, 0.75), { ...SWEEP_OUT, fx: [swoosh("thighF", -120, -90, SPEED, 5, 52)] }, SWEEP_OUT, blend(SWEEP_OUT, CROUCH, 0.5)];
 
 // Jumping punch: down and forward.
-const AIR: Pose = { air: 30, lean: 16, head: -10, armF: [70, 80], armB: [55, 90], legF: [70, -110], legB: [30, -90] };
+export const AIR: Pose = { air: 30, lean: 16, head: -10, armF: [70, 80], armB: [55, 90], legF: [70, -110], legB: [30, -90] };
 const AIR_PUNCH_OUT: Pose = { ...AIR, x: 22, lean: 30, armF: [76, 0], armB: [20, 100] };
 const JUMP_PUNCH = [AIR, blend(AIR, AIR_PUNCH_OUT, 0.5), AIR_PUNCH_OUT, { ...AIR_PUNCH_OUT, fx: [speedLines("handF", 18, SPEED)] }, AIR];
 
