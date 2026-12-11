@@ -68,6 +68,17 @@ describe("the parts guide and drawn parts", () => {
     expect(() => drawnFighter({ ...entry, sha256: "0".repeat(64) }, bytes)).toThrow(/checksum/);
   });
 
+  it("can fight on the Striker's moves instead", () => {
+    const bytes = partsSheetFromDesign(HEDGE_HOG);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const entry = { id: "gi-drawn-kicker", name: "Drawn Kicker", file: "art/parts/drawn-kicker.png", sha256, artist: "a test", moves: "striker" as const };
+    const spec = drawnFighter(entry, bytes);
+    expect(checkSpec(spec)).toEqual([]);
+    expect(spec.archetype).toBe("RUSHDOWN");
+    expect(spec.attacks.find((a) => a.state === 1000)!.name).toBe("Spinning Side Kick");
+    expect(() => drawnFighter({ ...entry, moves: "wizard" as never }, bytes)).toThrow(/unknown move set/);
+  });
+
   it("adds a drawn fighter to the list and the roster, once", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "gi-drawn-"));
     await mkdir(path.join(root, "packages", "engine"), { recursive: true });
@@ -82,5 +93,10 @@ describe("the parts guide and drawn parts", () => {
     expect(roster.characters[0]).toEqual({ key: "house-prickly-pear", fighter: "gi-prickly-pear", name: "Prickly Pear!", palette: 1 });
     expect(await readFile(path.join(root, "art", "parts", "prickly-pear.png"))).toEqual(Buffer.from(bytes));
     await expect(add()).rejects.toThrow(/already a fighter/);
+    await addDrawnFighter(root, { name: "Quick Pear", artist: "Antoine", bytes, sha256: "y", moves: "striker" });
+    const after = JSON.parse(await readFile(path.join(root, "packages", "engine", "roster.json"), "utf8"));
+    expect(after.fighters[1]).toMatchObject({ id: "gi-quick-pear", archetype: "RUSHDOWN" });
+    const list = JSON.parse(await readFile(path.join(root, "packages", "engine", "drawn-fighters.json"), "utf8"));
+    expect(list.fighters.map((f: { moves?: string }) => f.moves)).toEqual([undefined, "striker"]);
   });
 });

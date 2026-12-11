@@ -68,3 +68,20 @@ export function dollar(bone: BoneId, dx: number, dy: number, color: number, scal
     }));
   };
 }
+
+/** A chart arrow (up or down) in pixels, `scale` pixels per dot, centred at the end of `bone` plus (dx, dy): a price ticking up or crashing. */
+export function arrow(bone: BoneId, dx: number, dy: number, dir: "up" | "down", color: number, edge: number, scale = 2): FxDraw {
+  const up = ["0001000", "0011100", "0111110", "1111111", "0011100", "0011100", "0011100", "0011100"];
+  const rows = dir === "up" ? up : [...up].reverse();
+  return ({ put, bones }) => {
+    const e = bones[bone].end;
+    const at = (x: number, y: number) => (rows[y]?.[x] ?? "0") === "1";
+    rows.forEach((row, y) => [...row].forEach((_, x) => {
+      // Filled dots in the colour; the dots round them in the edge colour, so it reads on any stage.
+      const fill = at(x, y);
+      const rim = !fill && [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([i, j]) => at(x + i!, y + j!));
+      if (!fill && !rim) return;
+      for (let i = 0; i < scale; i++) for (let j = 0; j < scale; j++) put(e.x + dx + (x - 3) * scale + i, e.y + dy + (y - 4) * scale + j, fill ? color : edge);
+    }));
+  };
+}

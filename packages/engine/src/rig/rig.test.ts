@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { bounds } from "../art/sheet.ts";
 import { templateFiles } from "../templates/build.ts";
 import { ALL_ROUNDER } from "../templates/all-rounder.ts";
+import { FLASH_CRASH, FLASH_CRASH_DESIGN } from "../templates/flash-crash.ts";
 import { MARGIN_CALL, MARGIN_CALL_DESIGN } from "../templates/margin-call.ts";
+import { RUSHDOWN } from "../templates/rushdown.ts";
 import { checkSpec, cellList } from "../templates/spec.ts";
 import { RIG_CELL } from "./fighter.ts";
 import { person } from "./kit.ts";
@@ -110,5 +112,36 @@ describe("Margin Call, the first rig fighter", () => {
     // His effects (speed lines, the candle, the swoosh) are drawn but never hurtboxes.
     const effects = new Set(MARGIN_CALL.art.effects);
     expect(effects.size).toBeGreaterThan(0);
+  }, 60_000);
+});
+
+describe("Flash Crash, the Striker's move set on the rig", () => {
+  it("is a complete fighter on the Striker's numbers, every move on the template's timing", () => {
+    expect(checkSpec(FLASH_CRASH)).toEqual([]);
+    expect(checkDesign(FLASH_CRASH_DESIGN)).toEqual([]);
+    expect(FLASH_CRASH.archetype).toBe("RUSHDOWN");
+    expect(FLASH_CRASH.constants).toEqual(RUSHDOWN.constants);
+    expect(FLASH_CRASH.ai).toEqual(RUSHDOWN.ai);
+    expect(FLASH_CRASH.palettes).toHaveLength(3);
+    for (const a of RUSHDOWN.attacks) {
+      const m = FLASH_CRASH.attacks.find((x) => x.state === a.state)!;
+      expect(m.anim.ticks).toEqual(a.anim.ticks);
+      expect(cellList(m.anim.cells)).toHaveLength(cellList(a.anim.cells).length);
+      expect(m.hits.map(({ box: _box, ...h }) => h)).toEqual(a.hits.map(({ box: _box, ...h }) => h));
+      for (const h of m.hits) expect(h.box![2]).toBeGreaterThan(FLASH_CRASH.constants.width[0]);
+    }
+    expect(FLASH_CRASH.attacks.filter((a) => a.special).map((a) => a.name)).toEqual(["Flash Crash", "Short Squeeze", "Stop Loss"]);
+  });
+
+  it("builds without any downloaded art, and each move reaches about as far as the Striker's AI expects", async () => {
+    const sheet = await FLASH_CRASH.art.sheet!({ ikemenDir: "", repoRoot: "" });
+    const out = templateFiles(FLASH_CRASH, sheet);
+    expect(out.files.has("gi.sff")).toBe(true);
+    const numbers = JSON.parse(out.files.get("numbers.json")!.toString()) as { moves: { state: number; reach: number | null }[] };
+    for (const a of RUSHDOWN.attacks) {
+      const reach = numbers.moves.find((m) => m.state === a.state)!.reach!;
+      expect(reach, a.name).toBeGreaterThanOrEqual(a.ai.range * 0.85);
+      expect(reach, a.name).toBeLessThanOrEqual(a.ai.range * 1.15);
+    }
   }, 60_000);
 });

@@ -1,7 +1,7 @@
 // Drawing a fighter as parts (rig/parts-sheet.ts), no IKEMEN needed:
 //   pnpm rig:guide [--scale 4]                 the guide to draw on: runs/rig/parts-guide.png
 //   pnpm rig:import <drawing.png> [--name X]   check a drawn parts sheet and see it fight: runs/rig/<name>.png
-//   pnpm rig:import <drawing.png> --add "Name" [--artist who]
+//   pnpm rig:import <drawing.png> --add "Name" [--artist who] [--moves brawler|striker]
 //                                              ...and add it as a fighter: copied to art/parts/, listed in
 //                                              drawn-fighters.json and roster.json (then pnpm templates:build gi-<name>)
 //   pnpm rig:sample-parts [example id]         an example design drawn on the guide (rig/examples.ts), to try the import
@@ -13,7 +13,7 @@ import { EXAMPLE_DESIGNS } from "../rig/examples.ts";
 import { galleryPng } from "../rig/gallery.ts";
 import { partsGuidePng, partsSheetFromDesign, readPartsSheet } from "../rig/parts-sheet.ts";
 import { showcasePoses } from "../rig/showcase.ts";
-import { MARGIN_CALL } from "../templates/margin-call.ts";
+import { MOVE_SETS, moveSetId } from "../templates/move-sets.ts";
 import { addDrawnFighter } from "../rig/add-drawn.ts";
 
 const [command, ...rest] = process.argv.slice(2);
@@ -34,10 +34,11 @@ if (command === "guide") {
 } else if (command === "import") {
   const input = positional[0];
   if (!input) {
-    console.error("Usage: pnpm rig:import <drawing.png> [--name \"Fighter Name\"]");
+    console.error("Usage: pnpm rig:import <drawing.png> [--name \"Fighter Name\"] [--add \"Name\" --artist who --moves brawler|striker]");
     process.exit(1);
   }
   const add = flag("add");
+  const moves = moveSetId(flag("moves"));
   const name = add ?? flag("name") ?? path.basename(input, path.extname(input));
   const bytes = await readFile(path.resolve(process.env["INIT_CWD"] ?? process.cwd(), input));
   const result = readPartsSheet(bytes);
@@ -45,12 +46,12 @@ if (command === "guide") {
   for (const p of result.problems) console.log(`  problem: ${p}`);
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "drawn";
   const file = path.join(dir, `${slug}.png`);
-  await writeFile(file, galleryPng([{ name, style: "Drawn parts", design: result.design }], showcasePoses(MARGIN_CALL)));
-  console.log(result.problems.length ? "Fix the problems above and import again. A preview anyway:" : "Imported. Here it is in his moves:");
+  await writeFile(file, galleryPng([{ name, style: "Drawn parts", design: result.design }], showcasePoses(MOVE_SETS[moves].example)));
+  console.log(result.problems.length ? "Fix the problems above and import again. A preview anyway:" : `Imported. Here it is in ${MOVE_SETS[moves].label} moves:`);
   show(file);
   if (add) {
     if (result.problems.length) process.exit(1);
-    const id = await addDrawnFighter(REPO_ROOT, { name: add, artist: flag("artist") ?? "the Greed Island team", bytes, sha256: createHash("sha256").update(bytes).digest("hex") });
+    const id = await addDrawnFighter(REPO_ROOT, { name: add, artist: flag("artist") ?? "the Greed Island team", bytes, sha256: createHash("sha256").update(bytes).digest("hex"), moves });
     console.log(`Added ${add} (${id}): art/parts/${id.slice(3)}.png, drawn-fighters.json and roster.json. Next: pnpm templates:build ${id} --preview, then pnpm roster:sync.`);
   }
 } else if (command === "sample") {
